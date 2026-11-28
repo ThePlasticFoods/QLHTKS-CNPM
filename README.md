@@ -29,7 +29,7 @@ Xây dựng hệ thống Web quản lý khách sạn theo quy trình **Agile / S
 
 ## 3. Công nghệ sử dụng (Tech Stack)
 
-- **Frontend:** HTML5, CSS3 (Bootstrap 5 / Tailwind CDN), JavaScript thuần (`fetch` API)
+- **Frontend:** HTML5, CSS3 (Bootstrap 5 / Tailwind CDN), JavaScript (`fetch` API)
 - **Backend:** Node.js + Express.js (`pg`, `cors`, `dotenv`, `bcryptjs`, `jsonwebtoken`)
 - **Database:** PostgreSQL (quản lý trực tiếp qua **pgAdmin 4**)
 - **Mô hình hóa & Tài liệu:** Draw.io (UML), GitHub / Trello
