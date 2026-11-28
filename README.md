@@ -135,54 +135,52 @@ Có 2 cách để commit lên github:
 
       Nó có cồng kềnh k? Cồng kềnh vl nhưng dùng nó thành flow cx thú vị phết
 
-2. Đừng ngại việc sd AI, thứ nhất là mình k còn tgian và thứ 2 là AI h nó cx k tệ đến thế, QUAN TRỌNG là mn check lại kĩ càng trước khi push là đc (ng khác có thể sửa nhưng ý tôi là why nó mất tgian ấy, chi bằng tự check v:)
-   Chính vì có AI nên mấy thứ phân việc ở dưới trông nó hơi VL về mặt mô tả và cviec, mn thông cảm nhé
-   Phân trên bề mặt, nếu mn có gì khó khăn cứ hỏi hỗ trợ nhau, vì tôi nghĩ mn cx không mong vs số lượng cviec ntn để 1 ng làm hết phần của mình mà k check xem đúng flow k v:
-   Ai có cả antigravity/codex/claudecode thì càng tốt nhé, dùng theo kiểu vừa học vừa nhờ làm ấy cho hiệu quả
+2. 
+   - Đừng ngại việc sd AI, thứ nhất là mình k còn tgian và thứ 2 là AI h nó cx k tệ đến thế, QUAN TRỌNG là mn check lại kĩ càng trước khi push là đc (ng khác có thể sửa nhưng ý tôi là why nó mất tgian ấy, chi bằng tự check v:)
+   - Chính vì có AI nên mấy thứ phân việc ở dưới trông nó hơi VL về mặt mô tả và cviec, mn thông cảm nhé
+   - Phân trên bề mặt, nếu mn có gì khó khăn cứ hỏi hỗ trợ nhau, vì tôi nghĩ mn cx không mong vs số lượng cviec ntn để 1 ng làm hết phần của mình mà k check xem đúng flow k v:
+   - Ai có cả antigravity/codex/claudecode thì càng tốt nhé, dùng theo kiểu vừa học vừa nhờ làm ấy cho hiệu quả
 
 3. Sure là SRS là 1 ng làm chính, nhma nếu mn muốn cx có thể làm chung cái đấy để bớt công sức thêm (k hẳn là làm mà kiểu góp thêm ý ấy? ngoài cái use case có sẵn mà mn đã đc phân công ra)
 
 4. Về tổng quan công việc:
-   Slide mn làm chung, ai cảm giác idea lên tốt hơn thì cứ làm th v:
-   a. Nguyễn Việt Cường:
+   * Slide mn làm chung, ai cảm giác idea lên tốt hơn thì cứ làm th v:
+   * Nguyễn Việt Cường:
       - Quan sát 1 vài trang web qlks thực tế, ghi lại cách so sánh họ làm ntn
       - Làm file SRS (về mẫu ntn thì mọi người có thể nhìn qua link này: https://docs.google.com/document/d/1P5fSd4FLUQL7IT8lXS7Xi_XU9HNr5C9ROWfMyXb9qug/edit?usp=sharing)
-         (Yes tôi tự lấy chính mình ra làm vật ví dụ)
-         đặc tả 2 Use Case: Đặt phòng trực tuyến & Hủy đặt phòng
+         (Yes tôi tự lấy chính mình ra làm vật ví dụ); Đặc tả 2 Use Case: Đặt phòng trực tuyến & Hủy đặt phòng
       - Tổng hợp, duyệt, merge, check repo github
       - Code giao diện khách hàng (index.html - Trang chủ + Tìm phòng trống), Lịch sử và hủy hóa đơn (room-detail.html, my-bookings.html)
-   b. Phạm Thu Hằng:
+   * Phạm Thu Hằng:
       - Tổng thể Use Case diagram cho 4 actor khác nhau: Khách hàng, lễ tân, nhân viên dọn phòng, quản trị viên
       - Đặc tả 1 Use Case: Dọn phòng/ cập nhật trạng thái
       - Hỗ trợ làm báo cáo kiểm thử các test case
       - Code giao diện cho việc dọn phòng (housekeeping.html), cx có thể làm luôn trang hồ sơ cá nhân, test API bằng Postman (cái này khả năng tôi cx phải học th v:)
-   c. Nguyễn Chí Bảo:
+   * Nguyễn Chí Bảo:
       - Làm sơ đồ CSDL và Class Diagram
       - Viết phần thiết kế CSDL trong srs
       - Tạo và test trong pgAdmin4 database/schema.sql 7 mục sau: 'user'; 'room_type'; 'rooms'; 'bookings'; 'services'; 'booking_services'; 'invoices' + dữ liệu mẫu
-         * Ví dụ:
-            i.users: id, full_name, email (unique), phone, password_hash, role (CUSTOMER | RECEPTIONIST | HOUSEKEEPING | ADMIN), status (ACTIVE | PENDING | REJECTED), created_at
+         + Ví dụ:
+            1.  users: id, full_name, email (unique), phone, password_hash, role (CUSTOMER | RECEPTIONIST | HOUSEKEEPING | ADMIN), status (ACTIVE | PENDING | REJECTED), created_at
             (Ghi chú: Khách hàng đăng ký mặc định ACTIVE; Nhân viên đăng ký mặc định PENDING để Admin duyệt)
-            ii.room_types: id, name, base_price, capacity, description, image_url         
-            iii.rooms: id, room_number (unique), floor, room_type_id (FK), status (AVAILABLE | OCCUPIED | CLEANING | MAINTENANCE)            
-            iv.bookings: id, customer_id (FK → users), room_type_id (FK), room_id (FK → rooms, NULL lúc mới đặt online, được gán phòng cụ thể khi Check-in), check_in_date, check_out_date, guest_count, status (PENDING | CONFIRMED | CHECKED_IN | CHECKED_OUT | CANCELLED), created_at            
-            v.services: id, name, price, unit, is_active            
-            vi.booking_services: id, booking_id (FK), service_id (FK), quantity, total_price, created_at            
-            vii.invoices: id, booking_id (FK, unique), room_charge, service_charge, total_amount, payment_method (CASH | TRANSFER), payment_status (UNPAID | PAID), paid_at 
+            2. room_types: id, name, base_price, capacity, description, image_url         
+            3. rooms: id, room_number (unique), floor, room_type_id (FK), status (AVAILABLE | OCCUPIED | CLEANING | MAINTENANCE)            
+            4. bookings: id, customer_id (FK → users), room_type_id (FK), room_id (FK → rooms, NULL lúc mới đặt online, được gán phòng cụ thể khi Check-in), check_in_date, check_out_date, guest_count, status (PENDING | CONFIRMED | CHECKED_IN | CHECKED_OUT | CANCELLED), created_at            
+            5. services: id, name, price, unit, is_active            
+            6. booking_services: id, booking_id (FK), service_id (FK), quantity, total_price, created_at            
+            7. invoices: id, booking_id (FK, unique), room_charge, service_charge, total_amount, payment_method (CASH | TRANSFER), payment_status (UNPAID | PAID), paid_at 
       - Code Backend API cho: Loại phòng, Phòng, Sơ đồ trạng thái phòng, Dịch vụ (CRUD) + API cho Nhân viên dọn phòng (CLEANING → AVAILABLE / MAINTENANCE)
-   d. Đỗ Văn Dân:
-      - Viết phần Kiến trúc hệ thống trong srs
-         Đặc tả 2 Use Case (Đăng nhập/Duyệt quyền, Check-in / Check-out)
+   * Đỗ Văn Dân:
+      - Viết phần Kiến trúc hệ thống trong srs; Đặc tả 2 Use Case (Đăng nhập/Duyệt quyền, Check-in / Check-out)
       - Dựng khung backend/ (Node.js + Express + kết nối pg)
       - Code API Auth & Phân quyền (Đăng ký Khách/Nhân viên, Đăng nhập JWT, Middleware check role)
       - Code API lõi: Tìm phòng trống (chống trùng lịch theo ngày), Tạo/Hủy Booking, Check-in (gán số phòng) & Check-out
-   e. Cung Ánh Dương:
-      - Làm báo cáo kiểm thử các test case (Unit Test + Kết quả chạy Test)
-         Đặc tả 1 Use Case (Lập hóa đơn & Thanh toán)
+   * Cung Ánh Dương:
+      - Làm báo cáo kiểm thử các test case (Unit Test + Kết quả chạy Test); Đặc tả 1 Use Case (Lập hóa đơn & Thanh toán)
       - Code API Admin duyệt quyền nhân viên (PENDING → ACTIVE/REJECTED)
       - Code API Thêm dịch vụ phát sinh vào phòng, Tính tiền tự động (tiền phòng + dịch vụ + phụ phí), Lập hóa đơn & Thống kê doanh thu
       - Viết Unit Test (bằng Jest hoặc node:test có sẵn trong Node.js) cho hàm tính tiền hóa đơn & hàm kiểm tra trùng ngày
-   f. Nguyễn Viết Trung:
+   * Nguyễn Viết Trung:
       - Dựng khung frontend/ (CSS chung, Navbar theo role, file js/api.js cấu hình gọi fetch kèm JWT token).
       - Code các màn hình: login.html, register.html, admin-users.html (duyệt nhân viên), staff-rooms.html (Sơ đồ phòng màu theo tầng), staff-bookings.html (Check-in/out), staff-invoice.html (Hóa đơn), admin-report.html (Biểu đồ doanh thu)
 
