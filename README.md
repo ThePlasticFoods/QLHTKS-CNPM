@@ -102,7 +102,7 @@ Mở thư mục `frontend/` bằng **Live Server** (extension trên VS Code) t�
 
 ## 6. Quy trình làm việc trên GitHub (Bắt buộc cho cả 6 thành viên)
 
-1. **Không push trực tiếp lên nhánh `main`** (`main` chỉ dùng cho bản ổn định cuối Sprint / Demo).
+1. **Không push trực tiếp lên nhánh `master`** (`master` chỉ dùng cho bản ổn định cuối Sprint / Demo).
 2. **Nhánh `dev`** là nhánh tích hợp chung của cả nhóm.
 3. Khi bắt đầu 1 công việc mới, luôn kéo code mới nhất từ `dev` và tách nhánh riêng:
    ```bash
