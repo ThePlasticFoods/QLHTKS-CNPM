@@ -195,6 +195,6 @@ Có 2 cách để commit lên github:
       + jsonwebtoken (jwt): Tạo "vé thông hành" (token) sau khi đăng nhập thành công để biết ai là CUSTOMER, ai là RECEPTIONIST, HOUSEKEEPING hay ADMIN
    - Nếu frontend chưa xong muốn test backend dùng Postman
 
-6.https://youtu.be/KLMdmpvD_rA?si=2Ap6Esywfh36sgcb&t=24
+6. https://youtu.be/KLMdmpvD_rA?si=2Ap6Esywfh36sgcb&t=24
 
    3h sáng r tôi xin phép note đến đây có thêm thì sẽ note thêm nhé, tôi nghĩ ngần này cũng đủ flash idea để mn có thể vào làm việc của mn r nhé
