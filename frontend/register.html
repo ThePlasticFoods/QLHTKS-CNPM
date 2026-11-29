@@ -159,7 +159,16 @@
   <script src="js/navbar.js"></script>
 
   <script>
-    // Render Navbar ở đầu trang
+    // 1. Nếu đã đăng nhập sẵn -> chuyển thẳng về trang chủ của role
+    (function redirectIfAuthenticated() {
+      const token = getToken();
+      const user = getUser();
+      if (token && user && user.role && user.status === 'ACTIVE') {
+        window.location.href = ROLE_HOME[user.role] || 'index.html';
+      }
+    })();
+
+    // 2. Render Navbar ở đầu trang
     renderNavbar();
 
     const registerForm = document.getElementById('registerForm');

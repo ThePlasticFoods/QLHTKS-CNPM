@@ -87,12 +87,20 @@ function requireRole(...roles) {
 }
 
 /**
- * Hàm gọi API dùng chung bằng fetch API
+ * Hàm gọi API dùng chung bằng fetch API (hoặc mockRequest khi USE_MOCK = true)
  * @param {string} path - Đường dẫn endpoint (ví dụ: '/auth/login', '/rooms')
  * @param {object} options - { method, body }
  * @returns {Promise<any>} Dữ liệu JSON trả về từ server
  */
 async function api(path, { method = 'GET', body } = {}) {
+  // Khi USE_MOCK = true, chuyển toàn bộ request sang mockRequest trong js/mock-data.js
+  if (USE_MOCK) {
+    if (typeof mockRequest !== 'function') {
+      throw new Error('Chưa nhúng js/mock-data.js để chạy chế độ dữ liệu giả');
+    }
+    return mockRequest(path, method, body);
+  }
+
   const headers = {
     'Content-Type': 'application/json',
   };
@@ -142,7 +150,99 @@ async function api(path, { method = 'GET', body } = {}) {
 }
 
 /* ==========================================================================
-   DỮ LIỆU GIẢ LẬP (MOCK) KHI BACKEND CHƯA SẴN SÀNG (USE_MOCK = true)
+   TIỆN ÍCH ĐỊNH DẠNG & HIỂN THỊ DÙNG CHUNG CHO TOÀN NHÓM
+   ========================================================================== */
+
+/**
+ * Định dạng tiền tệ Việt Nam: 1.200.000 ₫
+ * @param {number|string} amount
+ * @returns {string}
+ */
+function formatCurrency(amount) {
+  const num = Number(amount || 0);
+  return `${new Intl.NumberFormat('vi-VN').format(num)} ₫`;
+}
+
+/**
+ * Định dạng ngày sang dd/mm/yyyy
+ * @param {string} dateStr - Chuỗi YYYY-MM-DD hoặc ISO timestamp
+ * @returns {string}
+ */
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const ymd = String(dateStr).slice(0, 10);
+  const parts = ymd.split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr);
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+/**
+ * Hiển thị Bootstrap Toast thông báo (không dùng alert() trình duyệt)
+ * @param {string} message
+ * @param {'success'|'danger'|'warning'|'info'} type
+ */
+function showToast(message, type = 'success') {
+  let container = document.getElementById('qlksToastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'qlksToastContainer';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3 no-print';
+    container.style.zIndex = '1090';
+    document.body.appendChild(container);
+  }
+
+  const iconMap = {
+    success: 'bi-check-circle-fill',
+    danger: 'bi-exclamation-triangle-fill',
+    warning: 'bi-exclamation-circle-fill',
+    info: 'bi-info-circle-fill',
+  };
+
+  const toastEl = document.createElement('div');
+  toastEl.className = `toast align-items-center text-bg-${type} border-0`;
+  toastEl.setAttribute('role', 'alert');
+  toastEl.setAttribute('aria-live', 'assertive');
+  toastEl.setAttribute('aria-atomic', 'true');
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'd-flex';
+
+  const bodyEl = document.createElement('div');
+  bodyEl.className = 'toast-body d-flex align-items-center gap-2';
+  const iconEl = document.createElement('i');
+  iconEl.className = `bi ${iconMap[type] || iconMap.info}`;
+  const textEl = document.createElement('span');
+  textEl.textContent = message;
+  bodyEl.appendChild(iconEl);
+  bodyEl.appendChild(textEl);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-close btn-close-white me-2 m-auto';
+  closeBtn.setAttribute('data-bs-dismiss', 'toast');
+  closeBtn.setAttribute('aria-label', 'Đóng');
+
+  wrapper.appendChild(bodyEl);
+  wrapper.appendChild(closeBtn);
+  toastEl.appendChild(wrapper);
+  container.appendChild(toastEl);
+
+  if (window.bootstrap && window.bootstrap.Toast) {
+    const toast = new window.bootstrap.Toast(toastEl, { delay: 3200 });
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    toast.show();
+  }
+}
+
+/* ==========================================================================
+   DỮ LIỆU GIẢ LẬP AUTH (ĐỒNG BỘ VỚI qlks_mock_db KHI ĐÃ KHỞI TẠO)
    ========================================================================== */
 
 const MOCK_DEFAULT_USERS = [
@@ -196,6 +296,24 @@ const MOCK_DEFAULT_USERS = [
 const MOCK_USERS_STORAGE_KEY = 'qlks_mock_registered_users';
 
 function getMockUsers() {
+  // Nếu qlks_mock_db đã được tạo bởi mock-data.js (ví dụ sau khi Admin duyệt nhân viên),
+  // ưu tiên đọc trực tiếp danh sách users dùng chung trong qlks_mock_db
+  if (typeof getMockDb === 'function') {
+    return getMockDb().users;
+  }
+
+  try {
+    const dbRaw = localStorage.getItem('qlks_mock_db');
+    if (dbRaw) {
+      const db = JSON.parse(dbRaw);
+      if (db && Array.isArray(db.users)) {
+        return db.users;
+      }
+    }
+  } catch (_) {
+    // Fallback về danh sách mặc định bên dưới
+  }
+
   let extraUsers = [];
   try {
     const raw = localStorage.getItem(MOCK_USERS_STORAGE_KEY);
@@ -216,6 +334,20 @@ function saveMockRegisteredUser(newUser) {
   }
   extraUsers.push(newUser);
   localStorage.setItem(MOCK_USERS_STORAGE_KEY, JSON.stringify(extraUsers));
+
+  // Đồng bộ thẳng vào qlks_mock_db nếu đã tồn tại
+  try {
+    const dbRaw = localStorage.getItem('qlks_mock_db');
+    if (dbRaw) {
+      const db = JSON.parse(dbRaw);
+      if (db && Array.isArray(db.users)) {
+        db.users.push({ ...newUser, created_at: new Date().toISOString() });
+        localStorage.setItem('qlks_mock_db', JSON.stringify(db));
+      }
+    }
+  } catch (_) {
+    // Bỏ qua nếu chưa khởi tạo qlks_mock_db
+  }
 }
 
 function mockDelay(ms = 300) {

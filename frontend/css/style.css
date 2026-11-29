@@ -217,3 +217,62 @@ body {
 .mock-account-item:hover {
   background-color: #e2e8f0;
 }
+
+/* ==========================================================================
+   Ô phòng trên sơ đồ tầng (staff-rooms.html) & Hóa đơn in (staff-invoice.html)
+   ========================================================================== */
+
+.room-tile {
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.room-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.room-legend-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.kpi-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Ẩn navbar và các nút thao tác khi in hóa đơn */
+@media print {
+  body {
+    background-color: #ffffff !important;
+  }
+
+  #navbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .card,
+  .card-custom {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
