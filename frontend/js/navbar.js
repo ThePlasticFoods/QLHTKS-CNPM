@@ -1,5 +1,5 @@
 /* ==========================================================================
-   js/navbar.js - Tạo thanh điều hướng (Navbar) theo vai trò người dùng
+   js/navbar.js - Thanh điều hướng tối mỏng 48px theo vai trò người dùng
    Phụ thuộc: js/api.js (sử dụng getToken, getUser, logout, ROLE_HOME)
    ========================================================================== */
 
@@ -8,40 +8,41 @@
  */
 const NAVBAR_MENUS = {
   GUEST: [
-    { label: 'Trang chủ', href: 'index.html', icon: 'bi-house-door' },
-    { label: 'Đăng nhập', href: 'login.html', icon: 'bi-box-arrow-in-right' },
-    { label: 'Đăng ký', href: 'register.html', icon: 'bi-person-plus' },
+    { label: 'Trang chủ', href: 'index.html' },
+    { label: 'Đăng nhập', href: 'login.html' },
+    { label: 'Đăng ký', href: 'register.html' },
   ],
   CUSTOMER: [
-    { label: 'Tìm phòng', href: 'index.html', icon: 'bi-search' },
-    { label: 'Đơn của tôi', href: 'my-bookings.html', icon: 'bi-journal-check' },
+    { label: 'Tìm phòng', href: 'index.html' },
+    { label: 'Đơn của tôi', href: 'my-bookings.html' },
   ],
   RECEPTIONIST: [
-    { label: 'Sơ đồ phòng', href: 'staff-rooms.html', icon: 'bi-grid-3x3-gap' },
-    { label: 'Check-in/out', href: 'staff-bookings.html', icon: 'bi-door-open' },
-    { label: 'Hóa đơn', href: 'staff-invoice.html', icon: 'bi-receipt' },
+    { label: 'Sơ đồ phòng', href: 'staff-rooms.html' },
+    { label: 'Check-in/out', href: 'staff-bookings.html' },
+    { label: 'Hóa đơn', href: 'staff-invoice.html' },
   ],
   HOUSEKEEPING: [
-    { label: 'Phòng chờ dọn', href: 'housekeeping.html', icon: 'bi-stars' },
+    { label: 'Phòng chờ dọn', href: 'housekeeping.html' },
   ],
   ADMIN: [
-    { label: 'Duyệt nhân viên', href: 'admin-users.html', icon: 'bi-people' },
-    { label: 'Báo cáo doanh thu', href: 'admin-report.html', icon: 'bi-bar-chart-line' },
+    { label: 'Duyệt nhân viên', href: 'admin-users.html' },
+    { label: 'Báo cáo doanh thu', href: 'admin-report.html' },
   ],
 };
 
 /**
- * Nhãn hiển thị & màu badge cho từng vai trò
+ * Tên khu vực hiển thị bên cạnh "QLKS / ..."
  */
-const ROLE_BADGES = {
-  CUSTOMER: { label: 'Khách hàng', className: 'bg-primary' },
-  RECEPTIONIST: { label: 'Lễ tân', className: 'bg-info text-dark' },
-  HOUSEKEEPING: { label: 'Dọn phòng', className: 'bg-warning text-dark' },
-  ADMIN: { label: 'Quản trị viên', className: 'bg-danger' },
+const ROLE_AREA_NAMES = {
+  CUSTOMER: 'Khách hàng',
+  RECEPTIONIST: 'Lễ tân',
+  HOUSEKEEPING: 'Dọn phòng',
+  ADMIN: 'Quản trị',
+  GUEST: 'Hệ thống quản lý khách sạn',
 };
 
 /**
- * Chống XSS khi render tên người dùng vào HTML
+ * Chống XSS khi render chuỗi dữ liệu vào HTML
  * @param {string} str
  * @returns {string}
  */
@@ -55,82 +56,93 @@ function escapeHtml(str) {
 }
 
 /**
- * Chèn Bootstrap Navbar vào phần tử <div id="navbar"></div> ở đầu trang.
- * Tự động nhận diện trang hiện tại để tô đậm menu đang mở.
+ * Định dạng ngày hiện tại kiểu "CN 29/11/2026"
+ * @returns {string}
+ */
+function formatTopbarToday() {
+  const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const now = new Date();
+  const dow = days[now.getDay()];
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  return `${dow} ${dd}/${mm}/${yyyy}`;
+}
+
+/**
+ * Chèn thanh tối mỏng 48px vào phần tử <div id="navbar"></div> ở đầu trang.
+ * Trang login.html / register.html đặt data-minimal="true" để chỉ hiện tiêu đề hệ thống.
  */
 function renderNavbar() {
   const container = document.getElementById('navbar');
   if (!container) return;
 
+  const isMinimal = container.dataset.minimal === 'true';
   const token = getToken();
   const user = getUser();
   const isLoggedIn = Boolean(token && user && user.role);
 
   const roleKey = isLoggedIn && NAVBAR_MENUS[user.role] ? user.role : 'GUEST';
-  const menuItems = NAVBAR_MENUS[roleKey];
-  const brandHref = isLoggedIn ? (ROLE_HOME[user.role] || 'index.html') : 'index.html';
+  const areaName = isMinimal ? ROLE_AREA_NAMES.GUEST : (ROLE_AREA_NAMES[roleKey] || ROLE_AREA_NAMES.GUEST);
+  const brandHref = isMinimal
+    ? 'login.html'
+    : (isLoggedIn ? (ROLE_HOME[user.role] || 'index.html') : 'index.html');
 
-  // Lấy tên file hiện tại (ví dụ: 'login.html') để tô đậm mục tương ứng
+  if (isMinimal) {
+    container.innerHTML = `
+      <header class="topbar">
+        <div class="container topbar-inner">
+          <div class="topbar-left">
+            <a class="topbar-brand" href="${brandHref}">QLKS / ${escapeHtml(areaName)}</a>
+          </div>
+          <div class="topbar-right">
+            <span class="topbar-date">${formatTopbarToday()}</span>
+          </div>
+        </div>
+      </header>
+    `;
+    return;
+  }
+
+  const menuItems = NAVBAR_MENUS[roleKey];
   const currentPath = window.location.pathname.split('/').pop() || 'index.html';
 
   const navLinksHtml = menuItems
     .map((item) => {
       const isActive = currentPath === item.href;
       return `
-        <li class="nav-item">
-          <a class="nav-link ${isActive ? 'active fw-bold' : ''}" href="${item.href}" ${isActive ? 'aria-current="page"' : ''}>
-            <i class="bi ${item.icon} me-1"></i>${item.label}
+        <li>
+          <a class="topbar-link ${isActive ? 'active' : ''}" href="${item.href}" ${isActive ? 'aria-current="page"' : ''}>
+            ${escapeHtml(item.label)}
           </a>
         </li>
       `;
     })
     .join('');
 
-  let rightSectionHtml = '';
+  let rightUserHtml = '';
   if (isLoggedIn) {
-    const roleMeta = ROLE_BADGES[user.role] || {
-      label: user.role,
-      className: 'bg-secondary',
-    };
-
-    rightSectionHtml = `
-      <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
-        <span class="text-dark fw-medium small">
-          <i class="bi bi-person-circle me-1 text-primary-custom"></i>${escapeHtml(user.full_name || user.email)}
-        </span>
-        <span class="badge ${roleMeta.className}">${roleMeta.label}</span>
-        <button type="button" id="btnNavbarLogout" class="btn btn-outline-danger btn-sm ms-1">
-          <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
-        </button>
-      </div>
+    rightUserHtml = `
+      <span class="topbar-user">${escapeHtml(user.full_name || user.email)}</span>
+      <button type="button" id="btnNavbarLogout" class="topbar-logout">Đăng xuất</button>
     `;
   }
 
   container.innerHTML = `
-    <nav class="navbar navbar-expand-lg navbar-qlks sticky-top">
-      <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="${brandHref}">
-          <i class="bi bi-building me-2"></i>Hotel QLKS
-        </a>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#qlksNavbarNav"
-          aria-controls="qlksNavbarNav"
-          aria-expanded="false"
-          aria-label="Mở menu điều hướng"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="qlksNavbarNav">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="topbar-left">
+          <a class="topbar-brand" href="${brandHref}">QLKS / ${escapeHtml(areaName)}</a>
+          <ul class="topbar-nav">
             ${navLinksHtml}
           </ul>
-          ${rightSectionHtml}
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-date">${formatTopbarToday()}</span>
+          ${rightUserHtml}
         </div>
       </div>
-    </nav>
+    </header>
   `;
 
   const logoutBtn = document.getElementById('btnNavbarLogout');

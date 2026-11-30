@@ -7,10 +7,32 @@
 const MOCK_DB_KEY = 'qlks_mock_db';
 
 /**
+ * Tạo chuỗi ngày YYYY-MM-DD lệch offsetDays so với hôm nay (theo giờ máy)
+ * @param {number} offsetDays
+ * @returns {string}
+ */
+function mockRelativeYmd(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/**
  * Tạo dữ liệu khởi tạo ban đầu khớp cấu trúc 7 bảng PostgreSQL của Bảo
  * @returns {object}
  */
 function createInitialMockDb() {
+  const today = mockRelativeYmd(0);
+  const yesterday = mockRelativeYmd(-1);
+  const twoDaysAgo = mockRelativeYmd(-2);
+  const twoDaysLater = mockRelativeYmd(2);
+  const threeDaysLater = mockRelativeYmd(3);
+  const fourDaysLater = mockRelativeYmd(4);
+  const sixDaysLater = mockRelativeYmd(6);
+
   return {
     // 1. Bảng users (5 tài khoản test gốc + 3 nhân viên PENDING + 1 REJECTED + khách mẫu)
     users: [
@@ -186,7 +208,7 @@ function createInitialMockDb() {
       { id: 15, room_number: '305', floor: 3, room_type_id: 3, status: 'AVAILABLE' },
     ],
 
-    // 4. Bảng bookings (~11 đơn đủ 5 trạng thái; CHECKED_IN trỏ đúng phòng OCCUPIED 102, 203, 304)
+    // 4. Bảng bookings (đủ 5 trạng thái; 2 đơn đến hôm nay CONFIRMED và 1 đơn đi hôm nay CHECKED_IN)
     bookings: [
       {
         id: 101,
@@ -194,12 +216,12 @@ function createInitialMockDb() {
         customer_name: 'Nguyễn Văn Khách',
         customer_phone: '0901000001',
         room_type_id: 1,
-        room_id: 2, // Phòng 102 (OCCUPIED)
-        check_in_date: '2026-11-27',
-        check_out_date: '2026-11-30',
+        room_id: 2, // Phòng 102 (OCCUPIED) - Trả phòng hôm nay
+        check_in_date: twoDaysAgo,
+        check_out_date: today,
         guest_count: 2,
         status: 'CHECKED_IN',
-        created_at: '2026-11-25T10:00:00.000Z',
+        created_at: `${twoDaysAgo}T10:00:00.000Z`,
       },
       {
         id: 102,
@@ -208,11 +230,11 @@ function createInitialMockDb() {
         customer_phone: '0912345678',
         room_type_id: 2,
         room_id: 8, // Phòng 203 (OCCUPIED)
-        check_in_date: '2026-11-28',
-        check_out_date: '2026-12-01',
+        check_in_date: yesterday,
+        check_out_date: twoDaysLater,
         guest_count: 3,
         status: 'CHECKED_IN',
-        created_at: '2026-11-26T14:20:00.000Z',
+        created_at: `${yesterday}T14:20:00.000Z`,
       },
       {
         id: 103,
@@ -221,11 +243,11 @@ function createInitialMockDb() {
         customer_phone: '0987654321',
         room_type_id: 3,
         room_id: 14, // Phòng 304 (OCCUPIED)
-        check_in_date: '2026-11-28',
-        check_out_date: '2026-12-02',
+        check_in_date: yesterday,
+        check_out_date: threeDaysLater,
         guest_count: 4,
         status: 'CHECKED_IN',
-        created_at: '2026-11-27T09:15:00.000Z',
+        created_at: `${yesterday}T09:15:00.000Z`,
       },
       {
         id: 104,
@@ -233,12 +255,12 @@ function createInitialMockDb() {
         customer_name: 'Phạm Thu Thảo',
         customer_phone: '0933445566',
         room_type_id: 2,
-        room_id: null,
-        check_in_date: '2026-11-29',
-        check_out_date: '2026-12-02',
+        room_id: null, // Đến hôm nay #1
+        check_in_date: today,
+        check_out_date: threeDaysLater,
         guest_count: 2,
         status: 'CONFIRMED',
-        created_at: '2026-11-28T08:00:00.000Z',
+        created_at: `${yesterday}T08:00:00.000Z`,
       },
       {
         id: 105,
@@ -246,12 +268,12 @@ function createInitialMockDb() {
         customer_name: 'Nguyễn Văn Khách',
         customer_phone: '0901000001',
         room_type_id: 3,
-        room_id: null,
-        check_in_date: '2026-11-29',
-        check_out_date: '2026-12-01',
+        room_id: null, // Đến hôm nay #2
+        check_in_date: today,
+        check_out_date: twoDaysLater,
         guest_count: 3,
         status: 'CONFIRMED',
-        created_at: '2026-11-28T16:40:00.000Z',
+        created_at: `${yesterday}T16:40:00.000Z`,
       },
       {
         id: 106,
@@ -260,11 +282,11 @@ function createInitialMockDb() {
         customer_phone: '0912345678',
         room_type_id: 1,
         room_id: null,
-        check_in_date: '2026-12-03',
-        check_out_date: '2026-12-05',
+        check_in_date: fourDaysLater,
+        check_out_date: sixDaysLater,
         guest_count: 1,
         status: 'PENDING',
-        created_at: '2026-11-29T06:30:00.000Z',
+        created_at: `${today}T06:30:00.000Z`,
       },
       {
         id: 107,
