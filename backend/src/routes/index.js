@@ -1,0 +1,29 @@
+/* ==========================================================================
+   src/routes/index.js - Gom tat ca router, moi nhanh duoc gan duoi tien to /api
+   Moi thanh vien BE tao file <ten>.routes.js rieng roi them 1 dong router.use() o day
+   (it dung cham file cua nhau -> it conflict khi merge).
+   ========================================================================== */
+const { Router } = require('express');
+const { searchAvailability } = require('../controllers/booking.controller');
+
+const router = Router();
+
+router.get('/health', (req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
+
+// --- Dan (BE Lead) ---
+router.use('/auth', require('./auth.routes'));
+router.get('/availability', searchAvailability); // cong khai: tim phong trong
+router.use('/bookings', require('./booking.routes'));
+
+// --- Bao (DB & BE): /rooms, /room-types, /services, /housekeeping ---
+// router.use('/rooms', require('./room.routes'));
+// router.use('/room-types', require('./roomType.routes'));
+// router.use('/services', require('./service.routes'));
+// router.use('/housekeeping', require('./housekeeping.routes'));
+
+// --- Duong (BE & QA): /admin/users, /invoices, /reports ---
+// router.use('/admin', require('./admin.routes'));
+// router.use('/invoices', require('./invoice.routes'));
+// router.use('/reports', require('./report.routes'));
+
+module.exports = router;
