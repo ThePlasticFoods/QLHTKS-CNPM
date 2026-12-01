@@ -770,8 +770,16 @@
         btnLogin.classList.add('d-none');
         btnSubmit.classList.remove('d-none');
 
+        let resolvedPhone = user.phone || '';
+        if (!resolvedPhone && typeof getMockUsers === 'function') {
+          const matchedUser = getMockUsers().find((u) => Number(u.id) === Number(user.id));
+          if (matchedUser && matchedUser.phone) {
+            resolvedPhone = matchedUser.phone;
+          }
+        }
+
         document.getElementById('bookingCustomerName').value = user.full_name || '';
-        document.getElementById('bookingCustomerPhone').value = user.phone || '0901000001';
+        document.getElementById('bookingCustomerPhone').value = resolvedPhone;
         document.getElementById('bookingNote').value = '';
       }
 
