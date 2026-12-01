@@ -1,119 +1,24 @@
-# Hệ thống Web Quản lý Khách sạn (`QLHTKS-CNPM`)
+# Hồ sơ nộp – Hệ thống quản lý khách sạn
 
-Bài tập lớn học phần **Công nghệ Phần mềm (`CSE1531`)** — **Nhóm 1** (6 thành viên).
-Xây dựng hệ thống Web quản lý khách sạn theo quy trình **Agile / Scrum** (4 Sprint × 2 tuần).
+**Sinh viên:** Phạm Thu Hằng
 
----
+## Tệp bàn giao
 
-## 1. Thành viên & Phân công (Scrum Team)
+- `UseCase.png` và `UseCase.drawio`: sơ đồ tổng quan hệ thống.
+- `UseCase-Don-phong.png` và `UseCase-Don-phong.drawio`: sơ đồ Use Case dọn phòng.
+- `UseCase-Specification.md`: đặc tả Use Case dọn phòng.
+- `Test-Cases.md`: kế hoạch kiểm thử API.
+- `postman/QLKS-API-Test.postman_collection.json`: collection Postman tổng hợp.
+- `../frontend/`: giao diện dọn phòng và hồ sơ cá nhân (`css/`, `js/`).
 
-| STT | Thành viên | Vai trò Scrum | Phụ trách Hồ sơ / UML / Test | Phụ trách Kỹ thuật / Code |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | **Nguyễn Việt Cường** | Product Owner | Chốt Scope, Thu thập yêu cầu, SRS, Đặc tả Use Case, Ghép báo cáo | Giao diện Khách hàng (`index.html`, chi tiết phòng, `my-bookings.html`) |
-| 2 | **Phạm Thu Hằng** | Scrum Master | Board Scrum, Biên bản Sprint, Use Case Diagram, Test Plan & Test Case | Quản lý Repo GitHub, `README.md`, Giao diện `housekeeping.html`, Test API |
-| 3 | **Nguyễn Chí Bảo** | Developer (DB & BE) | Vẽ ERD & Class Diagram, Mô tả thiết kế CSDL | `database/schema.sql`, `seed.sql` (PostgreSQL), API Phòng / Loại phòng / Dịch vụ / Dọn phòng |
-| 4 | **Đỗ Văn Dân** | Developer (BE Lead) | Kiến trúc hệ thống, Đặc tả Use Case (Auth, Check-in/out) | Khung `backend/` (Express + `pg`), API Auth/Phân quyền, Đặt/Hủy phòng (chống trùng lịch), Check-in/Check-out |
-| 5 | **Cung Ánh Dương** | Developer (BE & QA) | Báo cáo kiểm thử, Đặc tả Use Case (Hóa đơn/Thanh toán) | API Duyệt quyền nhân viên, Dịch vụ phát sinh, Hóa đơn & Thống kê doanh thu, Unit Test |
-| 6 | **Nguyễn Viết Trung** | Developer (FE Lead) | Sitemap & Luồng màn hình | Khung `frontend/` (CSS, `api.js`), Trang Login/Register, Dashboard Lễ tân & Quản trị (`staff-*.html`, `admin-*.html`) |
+## Chạy API test
 
----
+1. Dùng backend tích hợp trên nhánh `dev-do-van-dan`.
+2. Tạo database **test** trong PostgreSQL, nạp `database/schema.sql` và `database/seed.sql`; cấu hình `backend/.env` trỏ đến database test.
+3. Trong thư mục `backend/`, chạy `npm install`, sau đó `npm start`.
+4. Mở Postman → **Import** → chọn `postman/QLKS-API-Test.postman_collection.json`.
+5. Giữ `baseUrl` là `http://localhost:3000/api`. Chạy folder **0. Kết nối API**, tiếp theo **1. Đăng nhập & hồ sơ**, rồi chạy các folder API cần kiểm tra.
 
-## 2. Đối tượng sử dụng & Chức năng chính (4 Vai trò)
+Tài khoản mẫu dùng mật khẩu `123456`. Các request POST/PUT/PATCH/DELETE có thể thay đổi dữ liệu; chỉ chạy trên database test.
 
-1. **Khách hàng (`CUSTOMER`):** Đăng ký/đăng nhập, tìm kiếm phòng trống theo ngày & sức chứa, xem chi tiết/giá phòng, đặt phòng trực tuyến, xem lịch sử & hủy đơn đặt phòng.
-2. **Lễ tân (`RECEPTIONIST`):** Xem sơ đồ phòng theo tầng & trạng thái thời gian thực, tạo đơn tại quầy, thực hiện Check-in (gán phòng thực tế) / Check-out, thêm dịch vụ phát sinh, lập hóa đơn & xác nhận thanh toán.
-3. **Nhân viên dọn phòng (`HOUSEKEEPING`):** Xem danh sách phòng đang chờ dọn (`CLEANING`) và cập nhật trạng thái hoàn tất (`AVAILABLE`) hoặc báo bảo trì (`MAINTENANCE`).
-4. **Quản trị viên (`ADMIN`):** Duyệt/từ chối yêu cầu cấp quyền tài khoản nhân viên (`PENDING` → `ACTIVE`), quản lý danh mục loại phòng/phòng/giá/dịch vụ, xem thống kê báo cáo doanh thu.
-
----
-
-## 3. Công nghệ sử dụng (Tech Stack)
-
-- **Frontend:** HTML5, CSS3 (Bootstrap 5 / Tailwind CDN), JavaScript (`fetch` API)
-- **Backend:** Node.js + Express.js (`pg`, `cors`, `dotenv`, `bcryptjs`, `jsonwebtoken`)
-- **Database:** PostgreSQL (quản lý trực tiếp qua **pgAdmin 4**)
-- **Mô hình hóa & Tài liệu:** Draw.io (UML), GitHub / Trello
-
----
-
-## 4. Cấu trúc thư mục dự án
-
-```text
-QLHTKS-CNPM/
-├── database/
-│   ├── schema.sql          # Script tạo 7 bảng PostgreSQL
-│   └── seed.sql            # Dữ liệu mẫu (tài khoản 4 role, phòng, dịch vụ)
-├── backend/
-│   ├── src/
-│   │   ├── config/         # Kết nối PostgreSQL (pg)
-│   │   ├── middleware/     # Xác thực JWT & phân quyền theo role
-│   │   ├── routes/         # Định tuyến API
-│   │   └── controllers/    # Xử lý nghiệp vụ
-│   ├── tests/              # Unit Test
-│   ├── server.js           # Entry point Backend
-│   ├── package.json
-│   └── .env.example        # Mẫu biến môi trường (copy thành .env khi chạy)
-├── frontend/
-│   ├── css/                # Style dùng chung
-│   ├── js/                 # Helper gọi API & xử lý giao diện
-│   └── *.html              # Các màn hình cho 4 vai trò
-├── docs/                   # SRS, Báo cáo, Sơ đồ UML (.drawio), Test Plan & Test Case
-├── .gitignore
-└── README.md
-```
-
----
-
-## 5. Hướng dẫn cài đặt & chạy chương trình (Local)
-
-> **Yêu cầu cài sẵn:** [Node.js](https://nodejs.org/) (v18 trở lên) và PostgreSQL + **pgAdmin 4**.
-
-### Bước 1: Khởi tạo Cơ sở dữ liệu (trên pgAdmin 4)
-1. Mở **pgAdmin 4**, tạo một database mới tên `hotel_db`.
-2. Mở **Query Tool** trên `hotel_db`, chạy lần lượt 2 file:
-   - `database/schema.sql` (tạo các bảng và ràng buộc)
-   - `database/seed.sql` (nạp dữ liệu mẫu)
-
-### Bước 2: Chạy Backend (Node.js + Express)
-```bash
-cd backend
-npm install
-```
-Tạo file `.env` từ `.env.example` và điền thông tin PostgreSQL của máy bạn:
-```env
-PORT=3000
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=mat_khau_pgadmin_cua_ban
-DB_NAME=hotel_db
-JWT_SECRET=chuoi_bi_mat_bat_ky
-```
-Khởi chạy server:
-```bash
-npm start
-```
-*(Backend mặc định chạy tại `http://localhost:3000`)*
-
-### Bước 3: Chạy Frontend
-Mở thư mục `frontend/` bằng **Live Server** (extension trên VS Code) tại file `index.html` để tránh lỗi CORS khi gọi API.
-
----
-
-## 6. Quy trình làm việc trên GitHub (Bắt buộc cho cả 6 thành viên)
-
-1. **Không push trực tiếp lên nhánh `master`** (`master` chỉ dùng cho bản ổn định cuối Sprint / Demo).
-2. **Nhánh `dev`** là nhánh tích hợp chung của cả nhóm.
-3. Khi bắt đầu 1 công việc mới, luôn kéo code mới nhất từ `dev` và tách nhánh riêng:
-   ```bash
-   git checkout dev
-   git pull origin dev
-   git checkout -b feat/ten-thanh-vien-ten-viec
-   ```
-   *(Ví dụ: `feat/bao-schema`, `feat/dan-auth-api`, `docs/cuong-srs`)*
-4. Sau khi hoàn thành, commit rõ ràng và tạo **Pull Request (PR)** vào nhánh `dev` trên GitHub để thành viên khác review trước khi merge:
-   ```bash
-   git add .
-   git commit -m "feat: mô tả ngắn gọn việc đã làm"
-   git push origin feat/ten-thanh-vien-ten-viec
-   ```
+Trang `frontend/` mặc định chạy dữ liệu giả (`USE_MOCK = true` trong `frontend/js/api.js`). Fixture 15 phòng nằm trong `frontend/js/mock-data.js`; trạng thái được giữ trong localStorage, hồ sơ đã sửa cũng được lưu theo tài khoản và dùng lại khi đăng nhập lại trên cùng trình duyệt. Muốn trang hồ sơ đọc backend, đổi thành `USE_MOCK = false`, khởi động backend và đăng nhập bằng tài khoản trong database test. Khi đó trang gọi `GET /auth/me`; backend hiện chưa có API cập nhật hồ sơ nên thao tác sửa bị khóa. Trạng thái phòng dùng `GET /rooms` và `PATCH /rooms/:id/status`. Các request trong Postman vẫn gọi backend độc lập với chế độ mock của giao diện.
