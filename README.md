@@ -1,119 +1,93 @@
-# Hệ thống Web Quản lý Khách sạn (`QLHTKS-CNPM`)
+# Backend API — QLHTKS (Node.js + Express + PostgreSQL)
 
-Bài tập lớn học phần **Công nghệ Phần mềm (`CSE1531`)** — **Nhóm 1** (6 thành viên).
-Xây dựng hệ thống Web quản lý khách sạn theo quy trình **Agile / Scrum** (4 Sprint × 2 tuần).
+Phần do **Đỗ Văn Dân (BE Lead)** phụ trách: khung `backend/`, Auth & phân quyền, tìm phòng trống (chống trùng lịch), đặt / xác nhận / hủy đơn, Check-in / Check-out.
 
----
+## 1. Chạy
 
-## 1. Thành viên & Phân công (Scrum Team)
-
-| STT | Thành viên | Vai trò Scrum | Phụ trách Hồ sơ / UML / Test | Phụ trách Kỹ thuật / Code |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | **Nguyễn Việt Cường** | Product Owner | Chốt Scope, Thu thập yêu cầu, SRS, Đặc tả Use Case, Ghép báo cáo | Giao diện Khách hàng (`index.html`, chi tiết phòng, `my-bookings.html`) |
-| 2 | **Phạm Thu Hằng** | Scrum Master | Board Scrum, Biên bản Sprint, Use Case Diagram, Test Plan & Test Case | Quản lý Repo GitHub, `README.md`, Giao diện `housekeeping.html`, Test API |
-| 3 | **Nguyễn Chí Bảo** | Developer (DB & BE) | Vẽ ERD & Class Diagram, Mô tả thiết kế CSDL | `database/schema.sql`, `seed.sql` (PostgreSQL), API Phòng / Loại phòng / Dịch vụ / Dọn phòng |
-| 4 | **Đỗ Văn Dân** | Developer (BE Lead) | Kiến trúc hệ thống, Đặc tả Use Case (Auth, Check-in/out) | Khung `backend/` (Express + `pg`), API Auth/Phân quyền, Đặt/Hủy phòng (chống trùng lịch), Check-in/Check-out |
-| 5 | **Cung Ánh Dương** | Developer (BE & QA) | Báo cáo kiểm thử, Đặc tả Use Case (Hóa đơn/Thanh toán) | API Duyệt quyền nhân viên, Dịch vụ phát sinh, Hóa đơn & Thống kê doanh thu, Unit Test |
-| 6 | **Nguyễn Viết Trung** | Developer (FE Lead) | Sitemap & Luồng màn hình | Khung `frontend/` (CSS, `api.js`), Trang Login/Register, Dashboard Lễ tân & Quản trị (`staff-*.html`, `admin-*.html`) |
-
----
-
-## 2. Đối tượng sử dụng & Chức năng chính (4 Vai trò)
-
-1. **Khách hàng (`CUSTOMER`):** Đăng ký/đăng nhập, tìm kiếm phòng trống theo ngày & sức chứa, xem chi tiết/giá phòng, đặt phòng trực tuyến, xem lịch sử & hủy đơn đặt phòng.
-2. **Lễ tân (`RECEPTIONIST`):** Xem sơ đồ phòng theo tầng & trạng thái thời gian thực, tạo đơn tại quầy, thực hiện Check-in (gán phòng thực tế) / Check-out, thêm dịch vụ phát sinh, lập hóa đơn & xác nhận thanh toán.
-3. **Nhân viên dọn phòng (`HOUSEKEEPING`):** Xem danh sách phòng đang chờ dọn (`CLEANING`) và cập nhật trạng thái hoàn tất (`AVAILABLE`) hoặc báo bảo trì (`MAINTENANCE`).
-4. **Quản trị viên (`ADMIN`):** Duyệt/từ chối yêu cầu cấp quyền tài khoản nhân viên (`PENDING` → `ACTIVE`), quản lý danh mục loại phòng/phòng/giá/dịch vụ, xem thống kê báo cáo doanh thu.
-
----
-
-## 3. Công nghệ sử dụng (Tech Stack)
-
-- **Frontend:** HTML5, CSS3 (Bootstrap 5 / Tailwind CDN), JavaScript (`fetch` API)
-- **Backend:** Node.js + Express.js (`pg`, `cors`, `dotenv`, `bcryptjs`, `jsonwebtoken`)
-- **Database:** PostgreSQL (quản lý trực tiếp qua **pgAdmin 4**)
-- **Mô hình hóa & Tài liệu:** Draw.io (UML), GitHub / Trello
-
----
-
-## 4. Cấu trúc thư mục dự án
-
-```text
-QLHTKS-CNPM/
-├── database/
-│   ├── schema.sql          # Script tạo 7 bảng PostgreSQL
-│   └── seed.sql            # Dữ liệu mẫu (tài khoản 4 role, phòng, dịch vụ)
-├── backend/
-│   ├── src/
-│   │   ├── config/         # Kết nối PostgreSQL (pg)
-│   │   ├── middleware/     # Xác thực JWT & phân quyền theo role
-│   │   ├── routes/         # Định tuyến API
-│   │   └── controllers/    # Xử lý nghiệp vụ
-│   ├── tests/              # Unit Test
-│   ├── server.js           # Entry point Backend
-│   ├── package.json
-│   └── .env.example        # Mẫu biến môi trường (copy thành .env khi chạy)
-├── frontend/
-│   ├── css/                # Style dùng chung
-│   ├── js/                 # Helper gọi API & xử lý giao diện
-│   └── *.html              # Các màn hình cho 4 vai trò
-├── docs/                   # SRS, Báo cáo, Sơ đồ UML (.drawio), Test Plan & Test Case
-├── .gitignore
-└── README.md
-```
-
----
-
-## 5. Hướng dẫn cài đặt & chạy chương trình (Local)
-
-> **Yêu cầu cài sẵn:** [Node.js](https://nodejs.org/) (v18 trở lên) và PostgreSQL + **pgAdmin 4**.
-
-### Bước 1: Khởi tạo Cơ sở dữ liệu (trên pgAdmin 4)
-1. Mở **pgAdmin 4**, tạo một database mới tên `hotel_db`.
-2. Mở **Query Tool** trên `hotel_db`, chạy lần lượt 2 file:
-   - `database/schema.sql` (tạo các bảng và ràng buộc)
-   - `database/seed.sql` (nạp dữ liệu mẫu)
-
-### Bước 2: Chạy Backend (Node.js + Express)
 ```bash
 cd backend
 npm install
+cp .env.example .env      # Windows: copy .env.example .env  -> rồi sửa DB_PASSWORD, JWT_SECRET
+npm start                 # hoặc: npm run dev  (tự khởi động lại khi sửa code)
 ```
-Tạo file `.env` từ `.env.example` và điền thông tin PostgreSQL của máy bạn:
-```env
-PORT=3000
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=mat_khau_pgadmin_cua_ban
-DB_NAME=hotel_db
-JWT_SECRET=chuoi_bi_mat_bat_ky
+
+Trước đó chạy `database/schema.sql` rồi `database/seed.sql` trên database `hotel_db` (pgAdmin 4 → Query Tool).
+Tài khoản mẫu (mật khẩu `123456`): `customer@test.com`, `letan@test.com`, `donphong@test.com`, `admin@test.com`.
+
+## 2. Chạy test
+
+1. Tạo thêm database **`hotel_test`** trong pgAdmin (test sẽ xóa & nạp lại dữ liệu của DB này, **không đụng `hotel_db`**).
+2. `npm test` → 24 test (unit test hàm ngày + test API Auth/Booking, gồm cả test 10 request đặt phòng cùng lúc).
+
+Thêm bộ test mới: tạo `tests/<tên>.spec.js` rồi `require` trong `tests/all.test.js`.
+
+## 3. Cấu trúc
+
+```text
+backend/
+├── server.js                  # đọc .env, kiểm tra kết nối DB, mở cổng
+├── src/
+│   ├── app.js                 # cấu hình Express (cors, json, routes, xử lý lỗi)
+│   ├── config/db.js           # Pool pg + withTransaction()
+│   ├── middleware/auth.js     # verifyToken, requireRole(...roles)
+│   ├── middleware/errorHandler.js
+│   ├── routes/index.js        # NƠI CÁC BẠN GẮN ROUTER CỦA MÌNH (đã chừa sẵn chỗ cho Bảo, Dương)
+│   ├── routes/auth.routes.js, booking.routes.js
+│   ├── controllers/auth.controller.js, booking.controller.js
+│   └── utils/AppError.js, dates.js, availability.js
+└── tests/
 ```
-Khởi chạy server:
-```bash
-npm start
+
+**Quy ước cho cả nhóm BE**
+
+- Lỗi nghiệp vụ: `throw new AppError(409, 'Thông báo tiếng Việt')` → client nhận `{ "message": "..." }` (khớp `js/api.js` của Trung). Không cần `try/catch` trong controller (Express 5 tự bắt lỗi async).
+- Bảo vệ route: `router.post('/x', verifyToken, requireRole('ADMIN'), controller.x)`. `req.user` = `{ id, full_name, email, phone, role, status }`.
+- Luôn truyền tham số SQL bằng `$1, $2…`, **không nối chuỗi** (chống SQL Injection).
+- Nhiều câu UPDATE phải cùng thành công → dùng `db.withTransaction(async (client) => { ... })`.
+- Cột `DATE` trả về chuỗi `YYYY-MM-DD`, `NUMERIC` trả về `number` (đã cấu hình trong `db.js`).
+
+## 4. API
+
+Header cho API cần đăng nhập: `Authorization: Bearer <token>`. Lỗi luôn có dạng `{ "message": "..." }`.
+
+| Method | Endpoint | Quyền | Body / Query | Kết quả |
+| --- | --- | --- | --- | --- |
+| GET | `/api/health` | công khai | | `{ status: "ok" }` |
+| POST | `/api/auth/register` | công khai | `{ full_name, email, phone, password, role }` (role: `CUSTOMER` \| `RECEPTIONIST` \| `HOUSEKEEPING`) | `201 { message, user }` — khách `ACTIVE`, nhân viên `PENDING` |
+| POST | `/api/auth/login` | công khai | `{ email, password }` | `{ token, user }`; `401` sai thông tin, `403` đang chờ duyệt / bị từ chối |
+| GET | `/api/auth/me` | đã đăng nhập | | `user` |
+| GET | `/api/availability` | công khai | `?check_in=YYYY-MM-DD&check_out=YYYY-MM-DD&guests=2` | `{ check_in, check_out, nights, guests, room_types: [{ id, name, base_price, capacity, description, image_url, total_rooms, available_count, total_price }] }` |
+| GET | `/api/bookings` | CUSTOMER (chỉ đơn của mình), RECEPTIONIST, ADMIN | `?status=PENDING\|CONFIRMED\|CHECKED_IN\|CHECKED_OUT\|CANCELLED\|ALL` | `[booking]` (mới nhất trước) |
+| GET | `/api/bookings/:id` | như trên | | `booking` |
+| POST | `/api/bookings` | CUSTOMER | `{ room_type_id, check_in_date, check_out_date, guest_count }` | `201 booking` trạng thái `PENDING` |
+| POST | `/api/bookings` | RECEPTIONIST, ADMIN (đặt tại quầy) | thêm `{ customer_name, phone }` | `201 booking` trạng thái `CONFIRMED` |
+| POST | `/api/bookings/:id/confirm` | RECEPTIONIST, ADMIN | | `PENDING → CONFIRMED` |
+| POST | `/api/bookings/:id/cancel` | CUSTOMER (đơn của mình, trước ngày nhận), RECEPTIONIST, ADMIN | | `PENDING/CONFIRMED → CANCELLED` |
+| POST | `/api/bookings/:id/check-in` | RECEPTIONIST, ADMIN | `{ room_id }` | `CONFIRMED → CHECKED_IN`, phòng → `OCCUPIED` |
+| POST | `/api/bookings/:id/check-out` | RECEPTIONIST, ADMIN | | cần hóa đơn `PAID`; `CHECKED_IN → CHECKED_OUT`, phòng → `CLEANING` |
+
+**Đối tượng `booking`** (giống `mock-data.js`):
+
+```json
+{
+  "id": 104, "customer_id": 12, "room_type_id": 2, "room_id": 3,
+  "check_in_date": "2026-12-01", "check_out_date": "2026-12-04",
+  "guest_count": 2, "status": "CHECKED_IN", "created_at": "2026-11-30T08:00:00.000Z",
+  "nights": 3,
+  "customer_name": "Phạm Thu Thảo", "customer_phone": "0933445566",
+  "customer": { "id": 12, "full_name": "Phạm Thu Thảo", "phone": "0933445566", "email": "thao.khach@test.com" },
+  "room_type": { "id": 2, "name": "Deluxe", "base_price": 800000, "capacity": 3, "description": "...", "image_url": "" },
+  "room": { "id": 3, "room_number": "103", "floor": 1, "room_type_id": 2, "status": "OCCUPIED" },
+  "invoice_status": "UNPAID", "invoice_id": null
+}
 ```
-*(Backend mặc định chạy tại `http://localhost:3000`)*
 
-### Bước 3: Chạy Frontend
-Mở thư mục `frontend/` bằng **Live Server** (extension trên VS Code) tại file `index.html` để tránh lỗi CORS khi gọi API.
+**Mã lỗi:** `400` dữ liệu sai · `401` chưa đăng nhập / token hết hạn · `403` không đủ quyền · `404` không tìm thấy · `409` xung đột nghiệp vụ (hết phòng, sai trạng thái, phòng không trống…).
 
----
+## 5. Quy tắc nghiệp vụ chính
 
-## 6. Quy trình làm việc trên GitHub (Bắt buộc cho cả 6 thành viên)
-
-1. **Không push trực tiếp lên nhánh `master`** (`master` chỉ dùng cho bản ổn định cuối Sprint / Demo).
-2. **Nhánh `dev`** là nhánh tích hợp chung của cả nhóm.
-3. Khi bắt đầu 1 công việc mới, luôn kéo code mới nhất từ `dev` và tách nhánh riêng:
-   ```bash
-   git checkout dev
-   git pull origin dev
-   git checkout -b feat/ten-thanh-vien-ten-viec
-   ```
-   *(Ví dụ: `feat/bao-schema`, `feat/dan-auth-api`, `docs/cuong-srs`)*
-4. Sau khi hoàn thành, commit rõ ràng và tạo **Pull Request (PR)** vào nhánh `dev` trên GitHub để thành viên khác review trước khi merge:
-   ```bash
-   git add .
-   git commit -m "feat: mô tả ngắn gọn việc đã làm"
-   git push origin feat/ten-thanh-vien-ten-viec
-   ```
+- **Chống trùng lịch:** khoảng lưu trú là `[check_in, check_out)` — khách trả phòng sáng ngày X thì khách khác nhận phòng ngày X được. Số phòng trống của 1 loại = số phòng không bảo trì − số đơn (`PENDING`, `CONFIRMED`, `CHECKED_IN`) **ở đêm đông nhất** trong khoảng khách chọn.
+- **Đặt cùng lúc:** khi tạo đơn, transaction khóa dòng `room_types` (`SELECT … FOR UPDATE`) trước khi đếm, nên 2 người không thể cùng lấy phòng cuối cùng (có test 10 request đồng thời).
+- Đơn online chỉ gắn **loại phòng**; **số phòng cụ thể gán khi Check-in**, phòng phải đúng loại và đang `AVAILABLE`.
+- Check-in chỉ trong khoảng `check_in_date ≤ hôm nay < check_out_date`. Tối đa 30 đêm / đơn.
+- Khách lẻ tại quầy: tìm khách theo SĐT, chưa có thì tạo tài khoản `CUSTOMER` không đăng nhập được.
